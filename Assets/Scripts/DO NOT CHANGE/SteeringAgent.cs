@@ -334,13 +334,7 @@ public abstract class SteeringAgent : MonoBehaviour
 
 		foreach (SteeringBehaviour currentBehaviour in steeringBehvaiours)
 		{
-			Debug.Log("Behaviour: " + currentBehaviour.GetType().Name +
-					  " Enabled: " + currentBehaviour.enabled);
-            Debug.Log(
-    gameObject.name +
-    " | Type: " + GetType().Name +
-    " | Behaviours: " + steeringBehvaiours.Count
-);
+		
 
 
             if (currentBehaviour.enabled)

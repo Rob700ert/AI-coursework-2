@@ -9,16 +9,17 @@ public class AllyAgent : SteeringAgent
 
 	public Vector3 startPosition;
 	public AllySeekingBehavior seekingBehavior;
+	public AllyFleeBehaviour fleeBehavior;
 	protected override void InitialiseFromAwake()
 	{
-      
-      
 
-        Debug.Log("ADDING ALLY SEEKING BEHAVIOUR");
+
+        fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
+
 
         seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
-
-        Debug.Log("Seeking Behaviour Enabled: " + seekingBehavior.enabled);
+		seekingBehavior.enabled = true;
+		fleeBehavior.enabled = false;
     }
     
     protected override void CooperativeArbitration(float deltaTime)
@@ -26,6 +27,23 @@ public class AllyAgent : SteeringAgent
 		base.CooperativeArbitration(deltaTime);
 
         nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
+
+		if (TimeToNextAttack <= 0 && nearestEnemy != null)
+		{
+			var distanceToenemy = (nearestEnemy.transform.position - transform.position).magnitude;
+			if (distanceToenemy <= 15.0f)
+			{
+				//AttackWith(Attack.AttackType.AllyGun);
+			}		
+
+
+		}
+
+		if (AgentCreator.AllySteeringAgentTypes.Length < 5)
+		{
+			seekingBehavior.enabled = false;
+			fleeBehavior.enabled = true;
+        }
 
         if (Input.GetKeyDown(KeyCode.Alpha1))
 		{

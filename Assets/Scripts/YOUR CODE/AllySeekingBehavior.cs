@@ -6,7 +6,7 @@ public class AllySeekingBehavior : AllySteeringBehaviour
    
     public override Vector3 UpdateBehaviour(SteeringAgent steeringAgent)
     {
-        Debug.Log("ALLY SEEKING BEHAVIOUR IS RUNNING");
+        
         var allySteeringAgent = steeringAgent as AllyAgent;
 
         // Default destination
@@ -31,18 +31,7 @@ public class AllySeekingBehavior : AllySteeringBehaviour
 
         steeringVelocity = desiredVelocity - steeringAgent.CurrentVelocity;
 
-        UnityEngine.Debug.Log("Target: " + targetPosition);
-        UnityEngine.Debug.Log("Desired Velocity: " + desiredVelocity);
-        UnityEngine.Debug.Log("Current Velocity: " + steeringAgent.CurrentVelocity);
-        UnityEngine.Debug.Log("Steering Velocity: " + steeringVelocity);
-
-        UnityEngine.Debug.Log("Ally: " + gameObject.name);
-
-        UnityEngine.Debug.Log("Target Position: " + targetPosition);
-
-        UnityEngine.Debug.Log("Desired Velocity: " + desiredVelocity);
-
-        UnityEngine.Debug.Log("Steering Velocity: " + steeringVelocity);
+        
 
         return steeringVelocity;
     }
