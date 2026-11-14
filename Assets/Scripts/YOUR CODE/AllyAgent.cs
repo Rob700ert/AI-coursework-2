@@ -10,16 +10,18 @@ public class AllyAgent : SteeringAgent
 	public Vector3 startPosition;
 	public AllySeekingBehavior seekingBehavior;
 	public AllyFleeBehaviour fleeBehavior;
+	public Pathfinder pathfinder;
 	protected override void InitialiseFromAwake()
 	{
 
 
         fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
 
-
+		pathfinder = gameObject.AddComponent<Pathfinder>();
         seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
 		seekingBehavior.enabled = true;
 		fleeBehavior.enabled = false;
+		pathfinder.enabled = true;
     }
     
     protected override void CooperativeArbitration(float deltaTime)
@@ -33,7 +35,7 @@ public class AllyAgent : SteeringAgent
 			var distanceToenemy = (nearestEnemy.transform.position - transform.position).magnitude;
 			if (distanceToenemy <= 15.0f)
 			{
-				//AttackWith(Attack.AttackType.AllyGun);
+				AttackWith(Attack.AttackType.AllyGun);
 			}		
 
 
