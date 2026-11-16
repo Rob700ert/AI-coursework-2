@@ -6,11 +6,11 @@ public class PathfinderBase : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     protected const int NodesWidth = Map.MapWidth;
-    protected const int NodesHeight = Map.MapWidth;
+    protected const int NodesHeight = Map.MapHeight;
 
     private Map map;
 
-    private byte[] mapData;
+    
 
     
 
@@ -32,25 +32,21 @@ public class PathfinderBase : MonoBehaviour
     protected void Awake()
     {
 
-        if (GameData.Instance == null)
-        {
-            Debug.LogError("GameData Instance is NULL!");
-            return;
-        }
-
-        if (GameData.Instance.Map == null)
-        {
-            Debug.LogError("GameData Map is NULL!");
-            return;
-        }
+        
 
         map = GameData.Instance.Map;
-        mapData = map.GetMapData();
+       
 
         movementDiagonalMinusXY = movementDiagonalCost - (movementXCost + movementYCost);
         CreateNodes();
         CreateNodeConnections();
     }
+
+    protected bool IsNodeNavigatable(int x, int y)
+    {
+        return map != null && x >= 0 && x < NodesWidth && y >= 0 && y < NodesHeight && map.IsNavigatable(x, y);
+    }
+
     private void CreateNodes()
     {
         nodes = new Node[NodesWidth * NodesHeight];

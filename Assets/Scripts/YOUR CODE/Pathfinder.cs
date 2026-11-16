@@ -3,10 +3,7 @@ using UnityEngine;
 
 public class Pathfinder : PathfinderBase
 {
-    private const int StartNodeX = 60;
-    private const int StartNodeY = 69;
-    private const int EndNodeX = 50;
-    private const int EndNodeY = 70;
+   
     [SerializeField] private Transform gridTransform;
     [SerializeField] private float gridWidthInWorld = 100f;
     [SerializeField] private float gridHeightInWorld = 100f;
@@ -27,75 +24,119 @@ public class Pathfinder : PathfinderBase
         }
     }
 
-    public void ExecuteAlgorithm(int destinationX, int destinationY)
+   
+
+    private void GivePathToAlly(SteeringAgent ally, List<Node> path)
+    {
+        if (ally == null || ally.Health <= 0)
+            return;
+
+        if (path == null || path.Count == 0)
+        {
+            Debug.LogWarning("No path was found for " + ally.name);
+            return;
+        }
+
+        List<Vector3> worldPath = new List<Vector3>();
+
+        foreach (Node node in path)
+        {
+            Vector3 localPosition = new Vector3(
+                (node.x + 0.5f) * gridWidthInWorld / NodesWidth, (node.y + 0.5f) * gridHeightInWorld / NodesHeight, 0
+            );
+
+            Vector3 worldPosition = gridTransform.TransformPoint(localPosition);
+
+            worldPath.Add(worldPosition);
+        }
+
+        PathFindingBehaviour follower = ally.GetComponent<PathFindingBehaviour>();
+
+        if (follower != null)
+        {
+            follower.SetPath(worldPath);
+        }
+       
+    }
+    public void ExecuteAlgorithm(
+     Vector3 allyPosition,int destinationX, int destinationY)
     {
         foreach (var node in nodes)
         {
             node.Reset();
         }
 
-        Node startNode = nodes[StartNodeX + (NodesWidth * StartNodeY)];
+        Node startNode = GetNodeFromWorldPosition(allyPosition);
 
         Node endNode = nodes[destinationX + (NodesWidth * destinationY)];
 
-        List<Node> path = AStar(startNode, endNode);
+        if (startNode == null || endNode == null)
+            return;
+
+        AStar(startNode, endNode);
     }
 
     public List<Node> AStar(Node startNode, Node endNode)
     {
+        if (startNode == null || endNode == null)
+        {
+       
+            return null;
+        }
+
         if (startNode == endNode)
         {
             startNode.onCloseList = true;
-            return new List<Node>() { startNode };
+            List<Node> singleNodePath = new List<Node>() { startNode };
+           
+            return singleNodePath;
         }
 
-        List<Node> openList = new List<Node>(nodes.Length);
+        List<Node> openList = new List<Node>();
+
+        startNode.gc = 0;
+        startNode.hc = EuclideanDistanceHeuristic(startNode.x, startNode.y, endNode.x, endNode.y);
+        startNode.fc = startNode.gc + startNode.hc;
 
         openList.Add(startNode);
-        Node currentNode;
+        startNode.onOpenList = true;
 
         while (openList.Count > 0)
         {
             openList.Sort();
-            currentNode = openList[0];
-            openList.RemoveAt(0);
-            currentNode.onCloseList = true;
 
+            Node currentNode = openList[0];
+
+            openList.RemoveAt(0);
+            currentNode.onOpenList = false;
             currentNode.onCloseList = true;
 
             if (currentNode == endNode)
             {
-                return GetFoundPath(endNode);
+                List<Node> path = GetFoundPath(endNode);
+                return path;
             }
 
             Node[] neighbours = currentNode.neighbour;
-            int neighbourcount = neighbours.Length;
-            for (int connectedNodesIndex = 0; connectedNodesIndex < neighbourcount; ++connectedNodesIndex)
+
+            for (int i = 0; i < neighbours.Length; i++)
             {
-                Node currentNeighbour = neighbours[connectedNodesIndex];
+                Node currentNeighbour = neighbours[i];
 
-                if (currentNeighbour.onCloseList)
-                {
+                if (currentNeighbour == null || currentNeighbour.onCloseList)
                     continue;
-                }
 
-                int gcost = currentNode.gc +
-             currentNode.neighbourCost[connectedNodesIndex];
+                int newGCost = currentNode.gc + currentNode.neighbourCost[i];
 
-                if (!currentNeighbour.onOpenList || gcost < currentNeighbour.gc)
+                if (!currentNeighbour.onOpenList || newGCost < currentNeighbour.gc)
                 {
                     currentNeighbour.parent = currentNode;
+                    currentNeighbour.gc = newGCost;
 
-                    currentNeighbour.gc = gcost;
+                    currentNeighbour.hc = EuclideanDistanceHeuristic(currentNeighbour.x, currentNeighbour.y, endNode.x, endNode.y);
 
-                    currentNeighbour.hc = EuclideanDistanceHeuristic(
-                        currentNeighbour.x,
-                        currentNeighbour.y,
-                        endNode.x,
-                        endNode.y
-                    );
-
-                    currentNeighbour.fc = currentNeighbour.gc + currentNeighbour.hc;
+                    currentNeighbour.fc =
+                        currentNeighbour.gc + currentNeighbour.hc;
 
                     if (!currentNeighbour.onOpenList)
                     {
@@ -103,27 +144,66 @@ public class Pathfinder : PathfinderBase
                         currentNeighbour.onOpenList = true;
                     }
                 }
-
-               
             }
-
         }
 
+      
 
-        return GetFoundPath(null);
+        return null;
     }
 
+    private Node GetNearestNavigatableNode(Node startNode)
+    {
+        if (startNode == null)
+            return null;
+
+        if (IsNodeNavigatable(startNode.x, startNode.y))
+            return startNode;
+
+        for (int radius = 1; radius <= 5; radius++)
+        {
+            for (int y = startNode.y - radius; y <= startNode.y + radius; y++)
+            {
+                for (int x = startNode.x - radius; x <= startNode.x + radius; x++)
+                {
+                    if (x < 0 || x >= NodesWidth || y < 0 || y >= NodesHeight)
+                        continue;
+
+                    if (IsNodeNavigatable(x, y)) return nodes[x + (NodesWidth * y)];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private Node GetNodeFromWorldPosition(Vector3 worldPosition)
+    {
+        Vector3 localPosition =
+            gridTransform.InverseTransformPoint(worldPosition);
+
+        int x = Mathf.FloorToInt(
+            localPosition.x / gridWidthInWorld * NodesWidth
+        );
+
+        int y = Mathf.FloorToInt(
+            localPosition.y / gridHeightInWorld * NodesHeight
+        );
+
+        if (x < 0 || x >= NodesWidth || y < 0 || y >= NodesHeight)
+            return null;
+
+        return nodes[x + (NodesWidth * y)];
+    }
     private void SetDestination()
     {
         if (gridTransform == null)
         {
-            Debug.LogError("GridTransform is still NULL!");
             return;
         }
 
         if (Camera.main == null)
         {
-            Debug.LogError("Main Camera is NULL!");
             return;
         }
 
@@ -133,7 +213,7 @@ public class Pathfinder : PathfinderBase
 
         Vector3 localPosition = gridTransform.InverseTransformPoint(mousePosition);
 
-        Debug.Log("Local position: " + localPosition);
+        
 
         int destinationX = Mathf.FloorToInt(
             localPosition.x / gridWidthInWorld * NodesWidth
@@ -146,19 +226,50 @@ public class Pathfinder : PathfinderBase
         if (destinationX < 0 || destinationX >= NodesWidth ||
             destinationY < 0 || destinationY >= NodesHeight)
         {
-            Debug.Log("Clicked outside the map");
+          
             return;
         }
 
         Debug.Log("Destination: " + destinationX + ", " + destinationY);
 
-        ExecuteAlgorithm(destinationX, destinationY);
+        foreach (SteeringAgent ally in GameData.Instance.allies)
+        {
+            if (ally == null || ally.Health <= 0)
+                continue;
+
+            Node startNode = GetNearestNavigatableNode(GetNodeFromWorldPosition(ally.transform.position)
+ );
+            Node endNode = nodes[destinationX + (NodesWidth * destinationY)];
+
+            if (startNode == null)
+            {
+                continue;
+            }
+
+           
+
+            if (startNode == null || endNode == null)
+                continue;
+
+            foreach (Node node in nodes)
+                node.Reset();
+
+            List<Node> path = AStar(startNode, endNode);
+
+            GivePathToAlly(ally, path);
+        }
     }
-    private int EuclideanDistanceHeuristic(int currentx, int currenty, int targetx, int targety)
+    private int EuclideanDistanceHeuristic(
+    int currentx,
+    int currenty,
+    int targetx,
+    int targety)
     {
         int distancex = (targetx - currentx) * movementXCost;
         int distancey = (targety - currenty) * movementYCost;
-        return (int)Mathf.Sqrt((float)((distancex + (distancex) + distancey * distancey)));
+
+        return Mathf.RoundToInt(Mathf.Sqrt(distancex * distancex + distancey * distancey)
+        );
     }
 
     private void Update()

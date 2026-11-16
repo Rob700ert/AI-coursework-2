@@ -11,22 +11,47 @@ public class AllyAgent : SteeringAgent
 	public AllySeekingBehavior seekingBehavior;
 	public AllyFleeBehaviour fleeBehavior;
 	public Pathfinder pathfinder;
+	public PathFindingBehaviour pathFindingBehaviour;
+
+
 	protected override void InitialiseFromAwake()
 	{
 
 
         fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
-
-		pathfinder = gameObject.AddComponent<Pathfinder>();
+		pathFindingBehaviour = gameObject.AddComponent<PathFindingBehaviour>();
+		//pathfinder = gameObject.AddComponent<Pathfinder>();
         seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
-		seekingBehavior.enabled = true;
-		fleeBehavior.enabled = false;
-		pathfinder.enabled = true;
+		//seekingBehavior.enabled = true;
+		//fleeBehavior.enabled = false;
+		//pathfinder.enabled = true;
+pathFindingBehaviour.enabled = true;
     }
-    
+
     protected override void CooperativeArbitration(float deltaTime)
-	{
-		base.CooperativeArbitration(deltaTime);
+    {
+        bool followingPath = pathFindingBehaviour != null && pathFindingBehaviour.HasPath;
+
+        if (followingPath)
+        {
+            seekingBehavior.enabled = false;
+            fleeBehavior.enabled = false;
+        }
+        else
+        {
+            if (AgentCreator.AllySteeringAgentTypes.Length < 5)
+            {
+                seekingBehavior.enabled = false;
+                fleeBehavior.enabled = true;
+            }
+            else
+            {
+                seekingBehavior.enabled = true;
+                fleeBehavior.enabled = false;
+            }
+        }
+
+        base.CooperativeArbitration(deltaTime);
 
         nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
 
