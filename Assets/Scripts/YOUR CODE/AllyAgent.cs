@@ -20,32 +20,34 @@ public class AllyAgent : SteeringAgent
 
         fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
 		pathFindingBehaviour = gameObject.AddComponent<PathFindingBehaviour>();
-		//pathfinder = gameObject.AddComponent<Pathfinder>();
+
         seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
-		//seekingBehavior.enabled = true;
+		
 		//fleeBehavior.enabled = false;
-		//pathfinder.enabled = true;
-pathFindingBehaviour.enabled = true;
+		pathFindingBehaviour.enabled = true;
+
     }
 
     protected override void CooperativeArbitration(float deltaTime)
     {
         bool followingPath = pathFindingBehaviour != null && pathFindingBehaviour.HasPath;
 
-        if (followingPath)
+        if (followingPath && fleeBehavior.enabled == false)
         {
             seekingBehavior.enabled = false;
-            fleeBehavior.enabled = false;
+           fleeBehavior.enabled = false;
         }
         else
         {
-            if (AgentCreator.AllySteeringAgentTypes.Length < 5)
+            if (AgentCreator.AllySteeringAgentTypes.Length < 12)
             {
+				pathFindingBehaviour.enabled = false;
                 seekingBehavior.enabled = false;
                 fleeBehavior.enabled = true;
             }
             else
             {
+			
                 seekingBehavior.enabled = true;
                 fleeBehavior.enabled = false;
             }
@@ -63,14 +65,7 @@ pathFindingBehaviour.enabled = true;
 				AttackWith(Attack.AttackType.AllyGun);
 			}		
 
-
 		}
-
-		if (AgentCreator.AllySteeringAgentTypes.Length < 5)
-		{
-			seekingBehavior.enabled = false;
-			fleeBehavior.enabled = true;
-        }
 
         if (Input.GetKeyDown(KeyCode.Alpha1))
 		{

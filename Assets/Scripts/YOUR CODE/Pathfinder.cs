@@ -17,10 +17,7 @@ public class Pathfinder : PathfinderBase
             {
                 gridTransform = grid.transform;
             }
-            else
-            {
-                Debug.LogError("Could not find GridRenderer!");
-            }
+            
         }
     }
 
@@ -31,18 +28,13 @@ public class Pathfinder : PathfinderBase
         if (ally == null || ally.Health <= 0)
             return;
 
-        if (path == null || path.Count == 0)
-        {
-            Debug.LogWarning("No path was found for " + ally.name);
-            return;
-        }
+       
 
         List<Vector3> worldPath = new List<Vector3>();
 
         foreach (Node node in path)
         {
-            Vector3 localPosition = new Vector3(
-                (node.x + 0.5f) * gridWidthInWorld / NodesWidth, (node.y + 0.5f) * gridHeightInWorld / NodesHeight, 0
+            Vector3 localPosition = new Vector3((node.x + 0.5f) * gridWidthInWorld / NodesWidth, (node.y + 0.5f) * gridHeightInWorld / NodesHeight, 0
             );
 
             Vector3 worldPosition = gridTransform.TransformPoint(localPosition);
@@ -135,8 +127,7 @@ public class Pathfinder : PathfinderBase
 
                     currentNeighbour.hc = EuclideanDistanceHeuristic(currentNeighbour.x, currentNeighbour.y, endNode.x, endNode.y);
 
-                    currentNeighbour.fc =
-                        currentNeighbour.gc + currentNeighbour.hc;
+                    currentNeighbour.fc = currentNeighbour.gc + currentNeighbour.hc;
 
                     if (!currentNeighbour.onOpenList)
                     {
@@ -215,12 +206,10 @@ public class Pathfinder : PathfinderBase
 
         
 
-        int destinationX = Mathf.FloorToInt(
-            localPosition.x / gridWidthInWorld * NodesWidth
+        int destinationX = Mathf.FloorToInt(localPosition.x / gridWidthInWorld * NodesWidth
         );
 
-        int destinationY = Mathf.FloorToInt(
-            localPosition.y / gridHeightInWorld * NodesHeight
+        int destinationY = Mathf.FloorToInt(localPosition.y / gridHeightInWorld * NodesHeight
         );
 
         if (destinationX < 0 || destinationX >= NodesWidth ||
@@ -230,7 +219,7 @@ public class Pathfinder : PathfinderBase
             return;
         }
 
-        Debug.Log("Destination: " + destinationX + ", " + destinationY);
+        
 
         foreach (SteeringAgent ally in GameData.Instance.allies)
         {
@@ -259,11 +248,7 @@ public class Pathfinder : PathfinderBase
             GivePathToAlly(ally, path);
         }
     }
-    private int EuclideanDistanceHeuristic(
-    int currentx,
-    int currenty,
-    int targetx,
-    int targety)
+    private int EuclideanDistanceHeuristic(int currentx, int currenty,int targetx,int targety)
     {
         int distancex = (targetx - currentx) * movementXCost;
         int distancey = (targety - currenty) * movementYCost;
