@@ -3,59 +3,60 @@ using UnityEngine;
 public class AllyAgent : SteeringAgent
 {
 
-	
+
 	public SteeringAgent nearestEnemy;
 	private Attack.AttackType attackType = Attack.AttackType.AllyGun;
-
+	public AllyCounter AllyCounter;
 	public Vector3 startPosition;
 	public AllySeekingBehavior seekingBehavior;
 	public AllyFleeBehaviour fleeBehavior;
 	public Pathfinder pathfinder;
 	public PathFindingBehaviour pathFindingBehaviour;
-
+	int deathcount = AllyCounter.aliveAllies;
 
 	protected override void InitialiseFromAwake()
 	{
 
-
-        fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
+		AllyCounter = gameObject.AddComponent<AllyCounter>();
+		fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
 		pathFindingBehaviour = gameObject.AddComponent<PathFindingBehaviour>();
 
-        seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
-		
+		seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
+
 		//fleeBehavior.enabled = false;
 		pathFindingBehaviour.enabled = true;
 
-    }
+	}
 
-    protected override void CooperativeArbitration(float deltaTime)
-    {
-        bool followingPath = pathFindingBehaviour != null && pathFindingBehaviour.HasPath;
+	protected override void CooperativeArbitration(float deltaTime)
+	{
+		bool followingPath = pathFindingBehaviour != null && pathFindingBehaviour.HasPath;
 
-        if (followingPath && fleeBehavior.enabled == false)
-        {
-            seekingBehavior.enabled = false;
-           fleeBehavior.enabled = false;
-        }
-        else
-        {
-            if (AgentCreator.AllySteeringAgentTypes.Length < 12)
-            {
-				pathFindingBehaviour.enabled = false;
-                seekingBehavior.enabled = false;
-                fleeBehavior.enabled = true;
-            }
-            else
-            {
-			
+		if (followingPath && fleeBehavior.enabled == false)
+		{
+			seekingBehavior.enabled = false;
+			fleeBehavior.enabled = false;
+		}
+		else
+		{
+			if (AllyCounter.shouldflee == true)
+			{
+				Debug.Log(deathcount);
+				Debug.Log("flee");
+				seekingBehavior.enabled = false;
+				fleeBehavior.enabled = true;
+			}
+			else
+			{
+                Debug.Log("seek");
                 seekingBehavior.enabled = true;
-                fleeBehavior.enabled = false;
-            }
-        }
+				fleeBehavior.enabled = false;
+			}
+		}
 
-        base.CooperativeArbitration(deltaTime);
+		base.CooperativeArbitration(deltaTime);
 
-        nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
+		nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
 
 		if (TimeToNextAttack <= 0 && nearestEnemy != null)
 		{
@@ -63,11 +64,11 @@ public class AllyAgent : SteeringAgent
 			if (distanceToenemy <= 15.0f)
 			{
 				AttackWith(Attack.AttackType.AllyGun);
-			}		
+			}
 
 		}
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+		if (Input.GetKeyDown(KeyCode.Alpha1))
 		{
 			attackType = Attack.AttackType.Melee;
 		}
@@ -85,29 +86,34 @@ public class AllyAgent : SteeringAgent
 		}
 		if (Input.GetKey(KeyCode.Space))
 		{
-			if(attackType == Attack.AttackType.AllyRocket && GameData.Instance.AllyRocketsAvailable <= 0)
+			if (attackType == Attack.AttackType.AllyRocket && GameData.Instance.AllyRocketsAvailable <= 0)
 			{
 				attackType = Attack.AttackType.AllyGun;
 			}
 
 			AttackWith(attackType);
 		}
-		
+
 	}
 
-    protected override void UpdateDirection()
-    {
-        base.UpdateDirection();
+	protected override void UpdateDirection()
+	{
+		base.UpdateDirection();
 
-        if (nearestEnemy == null)
-        {
-            return;
-        }
+		if (nearestEnemy == null)
+		{
+			return;
+		}
 
-        var difference = nearestEnemy.transform.position - transform.position;
-        if (nearestEnemy != null && (difference).magnitude < 30.0f)
-        {
-            transform.up = Vector3.Normalize(new Vector3(difference.x, difference.y, 0.0f));
-        }
-    }
+		var difference = nearestEnemy.transform.position - transform.position;
+		if (nearestEnemy != null && (difference).magnitude < 30.0f)
+		{
+			transform.up = Vector3.Normalize(new Vector3(difference.x, difference.y, 0.0f));
+		}
+	}
 }
+   
+    
+
+
+
