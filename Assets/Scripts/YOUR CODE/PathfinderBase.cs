@@ -32,11 +32,8 @@ public class PathfinderBase : MonoBehaviour
     protected void Awake()
     {
 
-        
-
         map = GameData.Instance.Map;
        
-
         movementDiagonalMinusXY = movementDiagonalCost - (movementXCost + movementYCost);
         CreateNodes();
         CreateNodeConnections();
@@ -85,9 +82,7 @@ public class PathfinderBase : MonoBehaviour
                 {
                     for (int neighbourX = nodeX - 1; neighbourX <= nodeX + 1; neighbourX++)
                     {
-                        if (neighbourX < 0 || neighbourX >= NodesWidth ||
-                            neighbourY < 0 || neighbourY >= NodesHeight ||
-                            (neighbourX == nodeX && neighbourY == nodeY))
+                        if (neighbourX < 0 || neighbourX >= NodesWidth ||neighbourY < 0 || neighbourY >= NodesHeight || (neighbourX == nodeX && neighbourY == nodeY))
                         {
                             continue;
                         }
@@ -111,9 +106,7 @@ public class PathfinderBase : MonoBehaviour
                 {
                     for (int neighbourX = nodeX - 1; neighbourX <= nodeX + 1; neighbourX++)
                     {
-                        if (neighbourX < 0 || neighbourX >= NodesWidth ||
-                            neighbourY < 0 || neighbourY >= NodesHeight ||
-                            (neighbourX == nodeX && neighbourY == nodeY))
+                        if (neighbourX < 0 || neighbourX >= NodesWidth ||neighbourY < 0 || neighbourY >= NodesHeight ||(neighbourX == nodeX && neighbourY == nodeY))
                         {
                             continue;
                         }
@@ -126,8 +119,7 @@ public class PathfinderBase : MonoBehaviour
                         node.neighbour[connectedNodesIndex] =
                             nodes[neighbourX + (neighbourY * NodesWidth)];
 
-                        node.neighbourCost[connectedNodesIndex] =
-                            CalculateInitialCost(nodeX, nodeY, neighbourX, neighbourY);
+                        node.neighbourCost[connectedNodesIndex] =CalculateInitialCost(nodeX, nodeY, neighbourX, neighbourY);
 
                         connectedNodesIndex++;
                     }

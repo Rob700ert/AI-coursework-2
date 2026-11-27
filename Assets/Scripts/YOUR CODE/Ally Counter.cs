@@ -24,12 +24,12 @@ public class AllyCounter : MonoBehaviour
                 aliveAllies++;
             }
         }
-        if (aliveAllies <=12) 
+        if (aliveAllies <=4) 
         { 
         shouldflee = true;
         }
-        Debug.Log("Allies alive: " + aliveAllies);
-        Debug.Log("should flee is" + shouldflee);
+       // Debug.Log("Allies alive: " + aliveAllies);
+      //  Debug.Log("should flee is" + shouldflee);
     }
 }
 

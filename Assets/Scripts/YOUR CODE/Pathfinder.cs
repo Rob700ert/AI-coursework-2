@@ -7,6 +7,8 @@ public class Pathfinder : PathfinderBase
     [SerializeField] private Transform gridTransform;
     [SerializeField] private float gridWidthInWorld = 100f;
     [SerializeField] private float gridHeightInWorld = 100f;
+
+    public bool TakeCommand = true;
     private void Start()
     {
         if (gridTransform == null)
@@ -23,9 +25,9 @@ public class Pathfinder : PathfinderBase
 
    
 
-    private void GivePathToAlly(SteeringAgent ally, List<Node> path)
+    public void GivePathToAlly(SteeringAgent ally, List<Node> path)
     {
-        if (ally == null || ally.Health <= 0)
+        if (ally == null || ally.Health <= 0 || path == null)
             return;
 
        
@@ -34,8 +36,7 @@ public class Pathfinder : PathfinderBase
 
         foreach (Node node in path)
         {
-            Vector3 localPosition = new Vector3((node.x + 0.5f) * gridWidthInWorld / NodesWidth, (node.y + 0.5f) * gridHeightInWorld / NodesHeight, 0
-            );
+            Vector3 localPosition = new Vector3((node.x + 0.5f) * gridWidthInWorld / NodesWidth, (node.y + 0.5f) * gridHeightInWorld / NodesHeight, 0);
 
             Vector3 worldPosition = gridTransform.TransformPoint(localPosition);
 
@@ -50,8 +51,40 @@ public class Pathfinder : PathfinderBase
         }
        
     }
-    public void ExecuteAlgorithm(
-     Vector3 allyPosition,int destinationX, int destinationY)
+
+    public bool RequestPath(SteeringAgent ally, Vector3 destination)
+    {
+        if (ally == null || gridTransform == null)
+            return false;
+
+        // Find the ally's starting node
+        Node startNode = GetNearestNavigatableNode(GetNodeFromWorldPosition(ally.transform.position));
+
+        // Find the destination node
+        Node endNode = GetNearestNavigatableNode(GetNodeFromWorldPosition(destination));
+
+        if (startNode == null || endNode == null)
+            return false;
+
+        // Reset the grid before running A*
+        foreach (Node node in nodes)
+        {
+            node.Reset();
+        }
+
+        List<Node> path = AStar(startNode, endNode);
+
+        if (path == null)
+        {
+            GivePathToAlly(ally, new List<Node>());
+            return false;
+        }
+
+        GivePathToAlly(ally, path);
+        return true;
+    }
+
+    public void ExecuteAlgorithm(Vector3 allyPosition,int destinationX, int destinationY)
     {
         foreach (var node in nodes)
         {
@@ -168,18 +201,13 @@ public class Pathfinder : PathfinderBase
         return null;
     }
 
-    private Node GetNodeFromWorldPosition(Vector3 worldPosition)
+    public Node GetNodeFromWorldPosition(Vector3 worldPosition)
     {
-        Vector3 localPosition =
-            gridTransform.InverseTransformPoint(worldPosition);
+        Vector3 localPosition =gridTransform.InverseTransformPoint(worldPosition);
 
-        int x = Mathf.FloorToInt(
-            localPosition.x / gridWidthInWorld * NodesWidth
-        );
+        int x = Mathf.FloorToInt(localPosition.x / gridWidthInWorld * NodesWidth);
 
-        int y = Mathf.FloorToInt(
-            localPosition.y / gridHeightInWorld * NodesHeight
-        );
+        int y = Mathf.FloorToInt(localPosition.y / gridHeightInWorld * NodesHeight);
 
         if (x < 0 || x >= NodesWidth || y < 0 || y >= NodesHeight)
             return null;
@@ -198,22 +226,16 @@ public class Pathfinder : PathfinderBase
             return;
         }
 
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(
-            Input.mousePosition
-        );
+       
+       Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition );
 
-        Vector3 localPosition = gridTransform.InverseTransformPoint(mousePosition);
+       Vector3 localPosition = gridTransform.InverseTransformPoint(mousePosition);
 
-        
+        int destinationX = Mathf.FloorToInt(localPosition.x / gridWidthInWorld * NodesWidth);
 
-        int destinationX = Mathf.FloorToInt(localPosition.x / gridWidthInWorld * NodesWidth
-        );
+        int destinationY = Mathf.FloorToInt(localPosition.y / gridHeightInWorld * NodesHeight);
 
-        int destinationY = Mathf.FloorToInt(localPosition.y / gridHeightInWorld * NodesHeight
-        );
-
-        if (destinationX < 0 || destinationX >= NodesWidth ||
-            destinationY < 0 || destinationY >= NodesHeight)
+        if (destinationX < 0 || destinationX >= NodesWidth || destinationY < 0 || destinationY >= NodesHeight)
         {
           
             return;
@@ -247,6 +269,10 @@ public class Pathfinder : PathfinderBase
 
             GivePathToAlly(ally, path);
         }
+       
+        
+
+         
     }
     private int EuclideanDistanceHeuristic(int currentx, int currenty,int targetx,int targety)
     {
@@ -259,7 +285,18 @@ public class Pathfinder : PathfinderBase
 
     private void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            TakeCommand = true;
+        }
+
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            TakeCommand = false;
+        }
+
+        Debug.Log("take command in pathfinder is  " + TakeCommand);
+        if (Input.GetMouseButtonDown(0) && TakeCommand == true)
         {
             SetDestination();
         }

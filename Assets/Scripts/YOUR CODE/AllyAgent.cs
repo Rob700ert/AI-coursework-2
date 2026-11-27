@@ -12,6 +12,7 @@ public class AllyAgent : SteeringAgent
 	public AllyFleeBehaviour fleeBehavior;
 	public Pathfinder pathfinder;
 	public PathFindingBehaviour pathFindingBehaviour;
+	public AllyenemypathfindingBehaviour allyenemypathfindingBehaviour;
 	int deathcount = AllyCounter.aliveAllies;
 
 	protected override void InitialiseFromAwake()
@@ -19,42 +20,30 @@ public class AllyAgent : SteeringAgent
 
 		AllyCounter = gameObject.AddComponent<AllyCounter>();
 		fleeBehavior = gameObject.AddComponent<AllyFleeBehaviour>();
-		pathFindingBehaviour = gameObject.AddComponent<PathFindingBehaviour>();
-
+		allyenemypathfindingBehaviour = gameObject.AddComponent<AllyenemypathfindingBehaviour>();
 		seekingBehavior = gameObject.AddComponent<AllySeekingBehavior>();
-
-		//fleeBehavior.enabled = false;
+		pathFindingBehaviour = allyenemypathfindingBehaviour;
 		pathFindingBehaviour.enabled = true;
+        pathfinder = FindFirstObjectByType<Pathfinder>();
 
-	}
+    }
 
-	protected override void CooperativeArbitration(float deltaTime)
+    protected override void CooperativeArbitration(float deltaTime)
 	{
-		bool followingPath = pathFindingBehaviour != null && pathFindingBehaviour.HasPath;
+        if (AllyCounter.shouldflee)
+        {
+            seekingBehavior.enabled = false;
+            pathFindingBehaviour.enabled = false;
+            fleeBehavior.enabled = true;
+        }
+        else
+        {
+            seekingBehavior.enabled = false;
+            fleeBehavior.enabled = false;
+            pathFindingBehaviour.enabled = true;
+        }
 
-		if (followingPath && fleeBehavior.enabled == false)
-		{
-			seekingBehavior.enabled = false;
-			fleeBehavior.enabled = false;
-		}
-		else
-		{
-			if (AllyCounter.shouldflee == true)
-			{
-				Debug.Log(deathcount);
-				Debug.Log("flee");
-				seekingBehavior.enabled = false;
-				fleeBehavior.enabled = true;
-			}
-			else
-			{
-                Debug.Log("seek");
-                seekingBehavior.enabled = true;
-				fleeBehavior.enabled = false;
-			}
-		}
-
-		base.CooperativeArbitration(deltaTime);
+        base.CooperativeArbitration(deltaTime);
 
 		nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
 
