@@ -295,7 +295,7 @@ public class Pathfinder : PathfinderBase
             TakeCommand = false;
         }
 
-        Debug.Log("take command in pathfinder is  " + TakeCommand);
+     //   Debug.Log("take command in pathfinder is  " + TakeCommand);
         if (Input.GetMouseButtonDown(0) && TakeCommand == true)
         {
             SetDestination();

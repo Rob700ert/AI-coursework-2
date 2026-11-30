@@ -13,8 +13,9 @@ public class AllyAgent : SteeringAgent
 	public Pathfinder pathfinder;
 	public PathFindingBehaviour pathFindingBehaviour;
 	public AllyenemypathfindingBehaviour allyenemypathfindingBehaviour;
-	int deathcount = AllyCounter.aliveAllies;
-
+	public AllyReloadBehaviour1 reloadBehaviour1;
+	public int deathcount = AllyCounter.aliveAllies;
+	
 	protected override void InitialiseFromAwake()
 	{
 
@@ -25,7 +26,8 @@ public class AllyAgent : SteeringAgent
 		pathFindingBehaviour = allyenemypathfindingBehaviour;
 		pathFindingBehaviour.enabled = true;
         pathfinder = FindFirstObjectByType<Pathfinder>();
-
+		reloadBehaviour1 = gameObject.AddComponent<AllyReloadBehaviour1>();
+		reloadBehaviour1.enabled = true;
     }
 
     protected override void CooperativeArbitration(float deltaTime)
@@ -43,6 +45,8 @@ public class AllyAgent : SteeringAgent
             pathFindingBehaviour.enabled = true;
         }
 
+        
+
         base.CooperativeArbitration(deltaTime);
 
 		nearestEnemy = GetNearestAgent(transform.position, GameData.Instance.enemies);
@@ -50,11 +54,16 @@ public class AllyAgent : SteeringAgent
 		if (TimeToNextAttack <= 0 && nearestEnemy != null)
 		{
 			var distanceToenemy = (nearestEnemy.transform.position - transform.position).magnitude;
-			if (distanceToenemy <= 15.0f)
+			if ( reloadBehaviour1.Reloading == false  && distanceToenemy <= 15.0f )
 			{
 				AttackWith(Attack.AttackType.AllyGun);
+                reloadBehaviour1.ammocount--;
+				Debug.Log(reloadBehaviour1.ammocount);
 			}
-
+			if (reloadBehaviour1.ammocount <=0) 
+			{
+				reloadBehaviour1.reload();
+			}
 		}
 
 		if (Input.GetKeyDown(KeyCode.Alpha1))

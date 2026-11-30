@@ -13,10 +13,7 @@ public class AllySeekingBehavior : AllySteeringBehaviour
         Vector3 targetPosition = allySteeringAgent.startPosition;
 
         // Find the nearest enemy
-        var nearestEnemy = SteeringAgent.GetNearestAgent(
-            transform.position,
-            GameData.Instance.enemies
-        );
+        var nearestEnemy = SteeringAgent.GetNearestAgent(transform.position,GameData.Instance.enemies);
 
         // Chase the enemy if it is within gun range
         if (nearestEnemy != null && (nearestEnemy.transform.position - transform.position).magnitude <= Attack.AllyGunData.range)
@@ -30,8 +27,7 @@ public class AllySeekingBehavior : AllySteeringBehaviour
             allyAgent.pathFindingBehaviour.enabled = true;
         }
 
-        desiredVelocity = Vector3.Normalize(targetPosition - transform.position)
-                          * SteeringAgent.MaxCurrentSpeed;
+        desiredVelocity = Vector3.Normalize(targetPosition - transform.position) * SteeringAgent.MaxCurrentSpeed;
 
         steeringVelocity = desiredVelocity - steeringAgent.CurrentVelocity;
 

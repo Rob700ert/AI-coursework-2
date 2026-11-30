@@ -22,7 +22,7 @@ public class AllyenemypathfindingBehaviour : PathFindingBehaviour
         if (ally == null || ally.pathfinder == null)
             return base.UpdateBehaviour(agent);
 
-        Debug.Log("Take command in enemy path is " + ally.pathfinder.TakeCommand);
+       // Debug.Log("Take command in enemy path is " + ally.pathfinder.TakeCommand);
 
         // Only automatically seek enemies when TakeCommand is false
         if (ally.pathfinder.TakeCommand == false)
