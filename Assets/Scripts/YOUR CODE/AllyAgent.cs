@@ -28,15 +28,17 @@ public class AllyAgent : SteeringAgent
         pathfinder = FindFirstObjectByType<Pathfinder>();
 		reloadBehaviour1 = gameObject.AddComponent<AllyReloadBehaviour1>();
 		reloadBehaviour1.enabled = true;
+		reloadBehaviour1.allyCounter = AllyCounter;
     }
 
     protected override void CooperativeArbitration(float deltaTime)
 	{
-        if (AllyCounter.shouldflee)
+        if (AllyCounter.shouldflee == true)
         {
             seekingBehavior.enabled = false;
             pathFindingBehaviour.enabled = false;
             fleeBehavior.enabled = true;
+			Debug.Log("fleeing");
         }
         else
         {
