@@ -28,7 +28,7 @@ public class PathfinderBase : MonoBehaviour
     protected Node[] nodes;
 
 
-
+    // make sure the map reference, calculated cost, nodes and their connections are setup for the script to use 
     protected void Awake()
     {
 
@@ -39,11 +39,13 @@ public class PathfinderBase : MonoBehaviour
         CreateNodeConnections();
     }
 
+
     protected bool IsNodeNavigatable(int x, int y)
     {
         return map != null && x >= 0 && x < NodesWidth && y >= 0 && y < NodesHeight && map.IsNavigatable(x, y);
     }
 
+    //creates nodes for the script to use
     private void CreateNodes()
     {
         nodes = new Node[NodesWidth * NodesHeight];
@@ -58,6 +60,8 @@ public class PathfinderBase : MonoBehaviour
         }
 
     }
+
+    //creates the connections between the nodes 
     private void CreateNodeConnections()
     {
         for (int nodeY = 0; nodeY < NodesHeight; nodeY++)
@@ -77,7 +81,7 @@ public class PathfinderBase : MonoBehaviour
 
                 int connectedNodesCount = 0;
 
-                // Count available neighbours
+                // Count connections to the current node
                 for (int neighbourY = nodeY - 1; neighbourY <= nodeY + 1; neighbourY++)
                 {
                     for (int neighbourX = nodeX - 1; neighbourX <= nodeX + 1; neighbourX++)
@@ -116,8 +120,7 @@ public class PathfinderBase : MonoBehaviour
                             continue;
                         }
 
-                        node.neighbour[connectedNodesIndex] =
-                            nodes[neighbourX + (neighbourY * NodesWidth)];
+                        node.neighbour[connectedNodesIndex] = nodes[neighbourX + (neighbourY * NodesWidth)];
 
                         node.neighbourCost[connectedNodesIndex] =CalculateInitialCost(nodeX, nodeY, neighbourX, neighbourY);
 
@@ -127,6 +130,7 @@ public class PathfinderBase : MonoBehaviour
             }
         }
     }
+    //calculate the cost of moving from the first node to the second node so we can give the cost to the pathfinding algorithm
     protected int CalculateInitialCost(int firstNodeX, int firstNodeY, int secondNodeX, int secondNodeY)
     {
         int xCost = Mathf.Abs(secondNodeX - firstNodeX);
@@ -141,7 +145,9 @@ public class PathfinderBase : MonoBehaviour
         }
         return movementDiagonalCost;
 
-}
+    }
+
+    //creates the path 
     protected List<Node> GetFoundPath(Node endNode) 
     {
     List<Node> foundpath = new List<Node>();

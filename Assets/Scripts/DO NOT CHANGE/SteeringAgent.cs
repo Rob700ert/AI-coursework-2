@@ -330,11 +330,17 @@ public abstract class SteeringAgent : MonoBehaviour
 		SteeringVelocity = Vector3.zero;
 
 		GetComponents<SteeringBehaviour>(steeringBehvaiours);
-		//Debug.Log("Number of steering behaviours: " + steeringBehvaiours.Count);
+		Debug.Log("Number of steering behaviours: " + steeringBehvaiours.Count);
 
 		foreach (SteeringBehaviour currentBehaviour in steeringBehvaiours)
 		{
-		
+           // Debug.Log("Behaviour: " + currentBehaviour.GetType().Name +
+                //          " Enabled: " + currentBehaviour.enabled);
+           // Debug.Log(
+  //  gameObject.name +
+   // " | Type: " + GetType().Name +
+    //" | Behaviours: " + steeringBehvaiours.Count
+//);
 
 
             if (currentBehaviour.enabled)

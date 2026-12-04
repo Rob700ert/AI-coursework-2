@@ -28,7 +28,13 @@ public class Node : IComparable<Node>
 
     public bool onCloseList;
 
-    
+    /// <summary>
+    /// This interface function is used so that a node can be sorted in the way want so that a data structure such as a List
+    /// can be used like a priority queue
+    /// </summary>
+    /// <param name="otherNode">The incoming other node to compare against</param>
+    /// <returns>-1 to put this node first, 1 to put otherNode first, 0 indicates both nodes are at the same sort level</returns>
+
     public int CompareTo(Node otherNode)
     {
         if (fc < otherNode.fc)

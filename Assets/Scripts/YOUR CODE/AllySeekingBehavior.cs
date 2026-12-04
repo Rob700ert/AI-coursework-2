@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AllySeekingBehavior : AllySteeringBehaviour
+public class AllySeekingBehavior : SteeringBehaviour
 {
     public AllyAgent allyAgent;
 
@@ -20,7 +20,7 @@ public class AllySeekingBehavior : AllySteeringBehaviour
             
         {
             targetPosition = nearestEnemy.transform.position;
-           //allyAgent.pathFindingBehaviour.enabled = false;
+           
         }
         else
         {
@@ -35,4 +35,6 @@ public class AllySeekingBehavior : AllySteeringBehaviour
 
         return steeringVelocity;
     }
+
+    
 }

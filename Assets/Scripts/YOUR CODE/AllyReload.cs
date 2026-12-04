@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AllyReloadBehaviour1 : MonoBehaviour
+public class AllyReload : MonoBehaviour
 {
     public int ammocount = 6;
     public bool Reloading = false;
@@ -11,29 +11,25 @@ public class AllyReloadBehaviour1 : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
 
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-
-    }
-
+    //set reloading to true so the agent reloads for 3 seconds 
     public void reload()
     {
+        
         Reloading = true;
+
+        //while reloading should flee is true so agent will run until the timer is over
         allyCounter.shouldflee = true;
         ReloadTimer -= Time.deltaTime;
+
+        //if timer hits 0 ammo is replenished to the max reloading and flee is false and timer is set back to 3 seconds for the next time the agent reloads
         if (ReloadTimer <= 0)
         {
+            
             ammocount = Maxammo;
-            Debug.Log("reloaded");
+          
             Reloading = false;
-            Debug.Log("reload behaviour" + Reloading);
+          
             allyCounter.shouldflee = false;
             ReloadTimer = 3;
         }

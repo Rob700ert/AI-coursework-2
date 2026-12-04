@@ -1,4 +1,5 @@
 
+using OpenCover.Framework.Model;
 using UnityEngine;
 
 public class AllyCounter : MonoBehaviour
@@ -13,7 +14,8 @@ public class AllyCounter : MonoBehaviour
     // Update is called once per frame
    public void Update()
     {
-        
+        // summary: checks how many ally agents there are and if they're health is above 0 they increase the alive allies count 
+        // if the ally agents health is below 0 it decrease the count, if the count reaches 4 or less the ally agents run away
         aliveAllies = 0;
         SteeringAgent[] agents = FindObjectsByType<SteeringAgent>(FindObjectsSortMode.None);
 
@@ -28,8 +30,7 @@ public class AllyCounter : MonoBehaviour
         { 
         shouldflee = true;
         }
-       // Debug.Log("Allies alive: " + aliveAllies);
-      //  Debug.Log("should flee is" + shouldflee);
+   
     }
 }
 
